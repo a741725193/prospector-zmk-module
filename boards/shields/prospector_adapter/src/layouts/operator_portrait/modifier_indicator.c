@@ -7,6 +7,11 @@
 #include <zmk/events/keycode_state_changed.h>
 #include <zmk/event_manager.h>
 #include <zmk/hid.h>
+#if IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
+#include <zmk/events/hid_indicators_changed.h>
+#include <dt-bindings/zmk/hid_indicators.h>
+#include <zmk/hid_indicators.h>
+#endif
 
 #include <fonts.h>
 #include <modifier_order.h>
@@ -19,10 +24,17 @@ struct modifier_indicator_state {
 #ifdef CONFIG_DT_HAS_ZMK_BEHAVIOR_CAPS_WORD_ENABLED
     bool caps_word;
 #endif
+#if IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
+    bool caps_lock;
+#endif
 };
 
 #ifdef CONFIG_DT_HAS_ZMK_BEHAVIOR_CAPS_WORD_ENABLED
 static bool caps_word_active = false;
+#endif
+
+#if IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
+static bool caps_lock_active = false;
 #endif
 
 static void set_modifier_color(lv_obj_t *label, bool active) {
@@ -45,6 +57,13 @@ static void modifier_indicator_update_cb(struct modifier_indicator_state state) 
 #endif
             set_modifier_color(widget->mod_labels[i], state.mods[type]);
         }
+#if IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
+        lv_obj_set_style_text_color(
+            widget->caps_label,
+            lv_color_hex(state.caps_lock ? DISPLAY_COLOR_MOD_CAPS_WORD
+                                         : DISPLAY_COLOR_MOD_INACTIVE),
+            0);
+#endif
     }
 }
 
@@ -58,12 +77,24 @@ static struct modifier_indicator_state modifier_indicator_get_state(const zmk_ev
     }
 #endif
 
+#if IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
+    if (eh != NULL) {
+        const struct zmk_hid_indicators_changed *ev = as_zmk_hid_indicators_changed(eh);
+        if (ev != NULL) {
+            caps_lock_active = (ev->indicators & HID_INDICATOR_CAPS_LOCK) != 0;
+        }
+    }
+#endif
+
     zmk_mod_flags_t mods = zmk_hid_get_explicit_mods();
 
     struct modifier_indicator_state state = {
         .mods = {false, false, false, false},
 #ifdef CONFIG_DT_HAS_ZMK_BEHAVIOR_CAPS_WORD_ENABLED
         .caps_word = caps_word_active,
+#endif
+#if IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
+        .caps_lock = caps_lock_active,
 #endif
     };
 
@@ -81,6 +112,9 @@ ZMK_SUBSCRIPTION(widget_modifier_indicator, zmk_keycode_state_changed);
 
 #ifdef CONFIG_DT_HAS_ZMK_BEHAVIOR_CAPS_WORD_ENABLED
 ZMK_SUBSCRIPTION(widget_modifier_indicator, zmk_caps_word_state_changed);
+#endif
+#if IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
+ZMK_SUBSCRIPTION(widget_modifier_indicator, zmk_hid_indicators_changed);
 #endif
 
 static lv_obj_t *create_separator(lv_obj_t *parent) {
@@ -114,10 +148,9 @@ int zmk_widget_modifier_indicator_init(struct zmk_widget_modifier_indicator *wid
 
     for (int i = 0; i < 4; i++) {
         widget->mod_labels[i] = create_mod_label(widget->obj, modifier_order_get_text(i));
-        if (i < 3) {
-            create_separator(widget->obj);
-        }
+        create_separator(widget->obj);
     }
+    widget->caps_label = create_mod_label(widget->obj, "CAPS");
 
     sys_slist_append(&widgets, &widget->node);
     widget_modifier_indicator_init();
