@@ -8,6 +8,8 @@
 #include "layouts/field/status_screen.c"
 #elif defined(CONFIG_PROSPECTOR_STATUS_SCREEN_OPERATOR)
 #include "layouts/operator/status_screen.c"
+#elif defined(CONFIG_PROSPECTOR_STATUS_SCREEN_OPERATOR_PORTRAIT)
+#include "layouts/operator_portrait/status_screen.c"
 #else
 #error "No status screen layout selected"
 #endif

@@ -22,6 +22,12 @@ config PROSPECTOR_STATUS_SCREEN_OPERATOR
     help
         Technical and information dense layout
 
+config PROSPECTOR_STATUS_SCREEN_OPERATOR_PORTRAIT
+    bool "Operator portrait 240x280 layout"
+    help
+        The Operator widgets re-laid out for the panel's native 240x280
+        orientation. Use this with a portrait display orientation.
+
 endchoice
 
 config PROSPECTOR_ROTATE_DISPLAY_180
