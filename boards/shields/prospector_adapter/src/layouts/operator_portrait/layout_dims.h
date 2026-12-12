@@ -10,4 +10,4 @@
 #define OPERATOR_WPM_HEIGHT    90
 #define OPERATOR_LAYER_Y       102
 #define OPERATOR_BOTTOM_Y      114
-#define OPERATOR_OUTPUT_X      62
+#define OPERATOR_OUTPUT_X      8
