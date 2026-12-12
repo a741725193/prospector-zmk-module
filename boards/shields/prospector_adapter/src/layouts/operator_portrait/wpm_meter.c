@@ -223,7 +223,7 @@ int zmk_widget_wpm_meter_init(struct zmk_widget_wpm_meter *widget, lv_obj_t *par
                                     LV_PART_MAIN);
         lv_obj_set_style_bg_color(name_label, lv_color_hex(0x000000), LV_PART_MAIN);
         lv_obj_set_style_bg_opa(name_label, LV_OPA_COVER, LV_PART_MAIN);
-        lv_obj_set_style_text_align(name_label, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN);
+        lv_obj_set_style_text_align(name_label, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
         lv_obj_set_style_pad_hor(name_label, 8, LV_PART_MAIN);
         lv_obj_set_width(name_label, 120);
         lv_obj_set_height(name_label, 28);
