@@ -5,7 +5,6 @@
 #include "layer_display.h"
 #include "battery_circles.h"
 #include "output.h"
-#include "caps_indicator.h"
 #include "layout_dims.h"
 
 #include <fonts.h>
@@ -15,7 +14,6 @@ static struct zmk_widget_wpm_meter wpm_meter_widget;
 static struct zmk_widget_layer_display layer_display_widget;
 static struct zmk_widget_battery_circles battery_circles_widget;
 static struct zmk_widget_output output_widget;
-static struct zmk_widget_caps_indicator caps_indicator_widget;
 
 lv_obj_t *zmk_display_status_screen() {
     lv_obj_t *screen = lv_obj_create(NULL);
@@ -39,9 +37,6 @@ lv_obj_t *zmk_display_status_screen() {
     zmk_widget_output_init(&output_widget, screen);
     lv_obj_set_pos(zmk_widget_output_obj(&output_widget), OPERATOR_OUTPUT_X, 182);
 
-    zmk_widget_caps_indicator_init(&caps_indicator_widget, screen);
-    lv_obj_set_size(zmk_widget_caps_indicator_obj(&caps_indicator_widget), 84, 60);
-    lv_obj_set_pos(zmk_widget_caps_indicator_obj(&caps_indicator_widget), 148, 182);
 
     return screen;
 }
