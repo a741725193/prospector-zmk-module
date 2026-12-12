@@ -9,10 +9,7 @@
 #endif
 
 #include <fonts.h>
-#include <symbols.h>
 #include "display_colors.h"
-
-LV_FONT_DECLARE(Symbols_Regular_28);
 
 static sys_slist_t widgets = SYS_SLIST_STATIC_INIT(&widgets);
 
@@ -23,6 +20,16 @@ struct caps_indicator_state {
 #if IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
 static bool caps_lock_active = false;
 #endif
+
+static void set_lock_color(struct zmk_widget_caps_indicator *widget,
+                           uint32_t bg, uint32_t fg, uint32_t border) {
+    lv_obj_set_style_bg_color(widget->obj, lv_color_hex(bg), LV_PART_MAIN);
+    lv_obj_set_style_border_color(widget->obj, lv_color_hex(border), LV_PART_MAIN);
+    lv_obj_set_style_border_color(widget->lock_shackle, lv_color_hex(fg), LV_PART_MAIN);
+    lv_obj_set_style_bg_color(widget->lock_body, lv_color_hex(bg), LV_PART_MAIN);
+    lv_obj_set_style_border_color(widget->lock_body, lv_color_hex(fg), LV_PART_MAIN);
+    lv_obj_set_style_text_color(widget->label, lv_color_hex(fg), LV_PART_MAIN);
+}
 
 static void caps_indicator_update_cb(struct caps_indicator_state state) {
     struct zmk_widget_caps_indicator *widget;
@@ -35,10 +42,7 @@ static void caps_indicator_update_cb(struct caps_indicator_state state) {
         uint32_t border = state.caps_lock ? DISPLAY_COLOR_CAPS_ACTIVE_BG
                                           : DISPLAY_COLOR_CAPS_BORDER;
 
-        lv_obj_set_style_bg_color(widget->obj, lv_color_hex(bg), LV_PART_MAIN);
-        lv_obj_set_style_border_color(widget->obj, lv_color_hex(border), LV_PART_MAIN);
-        lv_obj_set_style_text_color(widget->icon, lv_color_hex(fg), LV_PART_MAIN);
-        lv_obj_set_style_text_color(widget->label, lv_color_hex(fg), LV_PART_MAIN);
+        set_lock_color(widget, bg, fg, border);
     }
 }
 
@@ -81,12 +85,31 @@ int zmk_widget_caps_indicator_init(struct zmk_widget_caps_indicator *widget, lv_
     lv_obj_set_style_pad_all(widget->obj, 0, LV_PART_MAIN);
     lv_obj_remove_flag(widget->obj, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
 
-    widget->icon = lv_label_create(widget->obj);
-    lv_label_set_text(widget->icon, SYMBOL_CAPS_LOCK);
-    lv_obj_set_style_text_font(widget->icon, &Symbols_Regular_28, LV_PART_MAIN);
-    lv_obj_set_style_text_color(widget->icon, lv_color_hex(DISPLAY_COLOR_CAPS_INACTIVE_TEXT),
-                                LV_PART_MAIN);
-    lv_obj_align(widget->icon, LV_ALIGN_TOP_MID, 0, 2);
+    /* Drawn padlock: no font glyphs, so it cannot hit the font fault seen
+     * with Symbols_Regular_28 on this target. */
+    widget->lock_shackle = lv_obj_create(widget->obj);
+    lv_obj_set_size(widget->lock_shackle, 14, 12);
+    lv_obj_set_pos(widget->lock_shackle, 35, 6);
+    lv_obj_set_style_bg_opa(widget->lock_shackle, LV_OPA_TRANSP, LV_PART_MAIN);
+    lv_obj_set_style_border_width(widget->lock_shackle, 2, LV_PART_MAIN);
+    lv_obj_set_style_border_color(widget->lock_shackle,
+                                  lv_color_hex(DISPLAY_COLOR_CAPS_INACTIVE_TEXT), LV_PART_MAIN);
+    lv_obj_set_style_radius(widget->lock_shackle, 6, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(widget->lock_shackle, 0, LV_PART_MAIN);
+    lv_obj_remove_flag(widget->lock_shackle, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
+
+    widget->lock_body = lv_obj_create(widget->obj);
+    lv_obj_set_size(widget->lock_body, 22, 14);
+    lv_obj_set_pos(widget->lock_body, 31, 16);
+    lv_obj_set_style_bg_color(widget->lock_body, lv_color_hex(DISPLAY_COLOR_CAPS_INACTIVE_BG),
+                              LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(widget->lock_body, LV_OPA_COVER, LV_PART_MAIN);
+    lv_obj_set_style_border_width(widget->lock_body, 2, LV_PART_MAIN);
+    lv_obj_set_style_border_color(widget->lock_body,
+                                  lv_color_hex(DISPLAY_COLOR_CAPS_INACTIVE_TEXT), LV_PART_MAIN);
+    lv_obj_set_style_radius(widget->lock_body, 3, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(widget->lock_body, 0, LV_PART_MAIN);
+    lv_obj_remove_flag(widget->lock_body, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
 
     widget->label = lv_label_create(widget->obj);
     lv_label_set_text(widget->label, "CAPS");
