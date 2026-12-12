@@ -16,6 +16,8 @@
 #define WPM_BAR_GAP 2
 #define WPM_BAR_WIDTH \
     ((OPERATOR_CONTENT_WIDTH - (WPM_BAR_COUNT - 1) * WPM_BAR_GAP) / WPM_BAR_COUNT)
+#define LAYER_STRIP_HEIGHT 28
+#define WPM_BAR_HEIGHT     (OPERATOR_WPM_HEIGHT - LAYER_STRIP_HEIGHT)
 
 static sys_slist_t widgets = SYS_SLIST_STATIC_INIT(&widgets);
 static struct k_work_delayable wpm_smooth_work;
@@ -169,7 +171,7 @@ int zmk_widget_wpm_meter_init(struct zmk_widget_wpm_meter *widget, lv_obj_t *par
 
     int bar_width = WPM_BAR_WIDTH;
     int bar_gap = WPM_BAR_GAP;
-    int bar_height = OPERATOR_WPM_HEIGHT;
+    int bar_height = WPM_BAR_HEIGHT;
     int total_width = WPM_BAR_COUNT * bar_width + (WPM_BAR_COUNT - 1) * bar_gap;
     int start_x = (OPERATOR_CONTENT_WIDTH - total_width) / 2;
 
@@ -204,16 +206,18 @@ int zmk_widget_wpm_meter_init(struct zmk_widget_wpm_meter *widget, lv_obj_t *par
 
     widget->layer_label = lv_label_create(widget->obj);
     lv_label_set_text(widget->layer_label, "");
-    lv_obj_set_style_text_font(widget->layer_label, &DINishExpanded_Light_36, LV_PART_MAIN);
+    lv_obj_set_style_text_font(widget->layer_label, &FG_Medium_26, LV_PART_MAIN);
     lv_obj_set_style_text_color(widget->layer_label, lv_color_hex(DISPLAY_COLOR_LAYER_TEXT), LV_PART_MAIN);
+    lv_obj_set_style_text_align(widget->layer_label, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN);
     lv_obj_set_style_bg_color(widget->layer_label, lv_color_hex(0x000000), LV_PART_MAIN);
     lv_obj_set_style_bg_opa(widget->layer_label, LV_OPA_COVER, LV_PART_MAIN);
     lv_obj_set_style_pad_hor(widget->layer_label, 8, LV_PART_MAIN);
-    lv_obj_set_style_pad_top(widget->layer_label, 7, LV_PART_MAIN);
-    lv_obj_set_style_pad_bottom(widget->layer_label, 3, LV_PART_MAIN);
+    lv_obj_set_style_pad_top(widget->layer_label, 1, LV_PART_MAIN);
+    lv_obj_set_style_pad_bottom(widget->layer_label, 1, LV_PART_MAIN);
     lv_obj_set_width(widget->layer_label, OPERATOR_CONTENT_WIDTH);
+    lv_obj_set_height(widget->layer_label, LAYER_STRIP_HEIGHT);
     lv_label_set_long_mode(widget->layer_label, LV_LABEL_LONG_DOT);
-    lv_obj_align(widget->layer_label, LV_ALIGN_BOTTOM_RIGHT, 9, 7);
+    lv_obj_align(widget->layer_label, LV_ALIGN_BOTTOM_MID, 0, 0);
 
     sys_slist_append(&widgets, &widget->node);
     widget_wpm_meter_init();
