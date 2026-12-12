@@ -53,11 +53,25 @@ static void set_ble_btn_state(lv_obj_t *btn, bool active) {
     }
 }
 
-static void set_slot_active(lv_obj_t *slot, bool active) {
-    if (active) {
-        lv_obj_set_style_bg_color(slot, lv_color_hex(DISPLAY_COLOR_SLOT_ACTIVE_BG), LV_PART_MAIN);
+static void set_slot_state(lv_obj_t *slot, bool current, bool configured) {
+    uint32_t bg;
+    uint32_t fg;
+
+    if (current) {
+        bg = DISPLAY_COLOR_SLOT_CURRENT_BG;
+        fg = DISPLAY_COLOR_SLOT_CURRENT_TEXT;
+    } else if (configured) {
+        bg = DISPLAY_COLOR_SLOT_CONFIGURED_BG;
+        fg = DISPLAY_COLOR_SLOT_CONFIGURED_TEXT;
     } else {
-        lv_obj_set_style_bg_color(slot, lv_color_hex(DISPLAY_COLOR_SLOT_INACTIVE_BG), LV_PART_MAIN);
+        bg = DISPLAY_COLOR_SLOT_INACTIVE_BG;
+        fg = DISPLAY_COLOR_SLOT_TEXT;
+    }
+
+    lv_obj_set_style_bg_color(slot, lv_color_hex(bg), LV_PART_MAIN);
+    lv_obj_t *label = lv_obj_get_child(slot, 0);
+    if (label != NULL) {
+        lv_obj_set_style_text_color(label, lv_color_hex(fg), LV_PART_MAIN);
     }
 }
 
@@ -67,7 +81,8 @@ static void update_output_widget(struct zmk_widget_output *widget) {
     set_ble_btn_state(widget->ble_btn, !is_usb);
 
     for (int i = 0; i < ZMK_BLE_PROFILE_COUNT; i++) {
-        set_slot_active(widget->slots[i], (i == active_profile_index));
+        bool configured = !zmk_ble_profile_is_open(i);
+        set_slot_state(widget->slots[i], (i == active_profile_index), configured);
     }
 }
 
