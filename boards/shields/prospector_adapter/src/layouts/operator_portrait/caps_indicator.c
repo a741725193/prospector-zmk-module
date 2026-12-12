@@ -89,7 +89,7 @@ int zmk_widget_caps_indicator_init(struct zmk_widget_caps_indicator *widget, lv_
      * with Symbols_Regular_28 on this target. */
     widget->lock_shackle = lv_obj_create(widget->obj);
     lv_obj_set_size(widget->lock_shackle, 14, 12);
-    lv_obj_set_pos(widget->lock_shackle, 35, 6);
+    lv_obj_set_pos(widget->lock_shackle, 35, 4);
     lv_obj_set_style_bg_opa(widget->lock_shackle, LV_OPA_TRANSP, LV_PART_MAIN);
     lv_obj_set_style_border_width(widget->lock_shackle, 2, LV_PART_MAIN);
     lv_obj_set_style_border_color(widget->lock_shackle,
@@ -100,7 +100,7 @@ int zmk_widget_caps_indicator_init(struct zmk_widget_caps_indicator *widget, lv_
 
     widget->lock_body = lv_obj_create(widget->obj);
     lv_obj_set_size(widget->lock_body, 22, 14);
-    lv_obj_set_pos(widget->lock_body, 31, 16);
+    lv_obj_set_pos(widget->lock_body, 31, 14);
     lv_obj_set_style_bg_color(widget->lock_body, lv_color_hex(DISPLAY_COLOR_CAPS_INACTIVE_BG),
                               LV_PART_MAIN);
     lv_obj_set_style_bg_opa(widget->lock_body, LV_OPA_COVER, LV_PART_MAIN);
