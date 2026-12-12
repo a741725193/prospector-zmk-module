@@ -6,7 +6,8 @@
 struct zmk_widget_caps_indicator {
     sys_snode_t node;
     lv_obj_t *obj;
-    lv_obj_t *icon;
+    lv_obj_t *lock_shackle;
+    lv_obj_t *lock_body;
     lv_obj_t *label;
 };
 
