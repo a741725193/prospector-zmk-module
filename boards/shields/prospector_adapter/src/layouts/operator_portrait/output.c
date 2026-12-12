@@ -132,7 +132,7 @@ static lv_obj_t *create_slot_btn(lv_obj_t *parent, int index, int x, int width, 
     if (show_number) {
         lv_obj_t *label = lv_label_create(slot);
         char text[2];
-        snprintf(text, sizeof(text), "%d", index + 1);
+        snprintf(text, sizeof(text), "%d", index);
         lv_label_set_text(label, text);
         lv_obj_set_style_text_font(label, &FG_Medium_20, LV_PART_MAIN);
         lv_obj_set_style_text_color(label, lv_color_hex(0x000000), LV_PART_MAIN);
